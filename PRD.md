@@ -2,7 +2,7 @@
 
 > Living document. Update it whenever requirements, rules, or decisions change, and add a line to the Changelog at the bottom.
 
-**Owner:** Jane · **Status:** Draft v0.31 · **Last updated:** 2026-11-24
+**Owner:** Jane · **Status:** Draft v0.32 · **Last updated:** 2026-11-24
 
 ---
 
@@ -172,6 +172,7 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 - **Rules modal** with the two rule toggles (text predates the degree rules).
 - **Department tooltips:** an ⓘ icon after the department name in the sidebar progress list and the location modal chip. The definition shows on hover over the icon only.
 - **Degree tracker:** "Elect my degree" modal with Major and Minor dropdowns (any time, changeable) and Night School checkboxes. Progress rows for General Studies, Major, Minor and Electives, and a 20-book total. Graduation and honors banners.
+- **No Start pin:** Start Here has no icon on the board. The token simply waits there at the start.
 - **Dice hard limit:** Core die lands on General Studies first, then major and minor, then electives. Honors die covers Honors locations in General Studies, the major and the minor.
 - **Dev server:** `npm run dev` serves the static files on port 8000.
 
@@ -191,7 +192,7 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 
 - [ ] **Match Week Champion:** define a match week (dates? which weeks?), how teams work (is the team your major's map area?), who wins a week, and how an entry is tied to a match week.
 - [ ] Summa Cum Laude says "in the same year". The app only covers 2027, so this isn't checked separately.
-- [x] **Stop order:** within each area, stops are linked nearest-first, then the path moves to the next area. Areas run clockwise: General Studies, Ruinous Arts, Events, Special Collections, Unnatural Sciences, Applied Mythology, Clubs, Current Affairs, then back to Start Here. Saved token positions reset to Start Here when the order changes.
+- [x] **Stop order:** within each area, Core stops are linked first (nearest-first), then the area's Honors stops, then the path moves to the next area. The token only lands on stops the rolled die counts, and glides past the rest without stopping. Areas run clockwise: General Studies, Ruinous Arts, Events, Special Collections, Unnatural Sciences, Applied Mythology, Clubs, Current Affairs, then back to Start Here. Saved token positions reset to Start Here when the order changes.
 - [ ] **Path tracing needs review.** The route was traced by eye from the board art, so some stretches (Ruinous Arts, Applied Mythology, Current Affairs) only roughly follow the roads. Review with "Show path" on and note any leg that should change.
 - [ ] Rename "building" to "location" in the code (UI text and the Rules modal are done).
 
@@ -279,3 +280,4 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 - **2026-11-24:** Footer names Francesca's blog, Under the Covers, and credits Jane (@scribblerjane) for the build (v0.29).
 - **2026-12-03:** The path overlay and token movement now follow the roads drawn in the board art, hand-traced (v0.30).
 - **2026-12-03:** Reordered the stops within each area so linked stops are neighbors, then area to area (v0.31). Saved token positions reset once.
+- **2026-12-03:** Core stops are now linked before Honors stops within each area, the token glides past stops the die doesn't count, and the Start Here icon was removed (v0.32). Saved token positions reset once more.

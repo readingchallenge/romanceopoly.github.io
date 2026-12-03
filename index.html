@@ -339,14 +339,14 @@ const ALIAS={'field-of-study':'field-study'}; // map label → table name
 
 /* Board pins in dice-path order: [map label, x, y] in board-image pixels. */
 const RAW=[
- ['Start Here',1010,1165],['Class of 2027',1010,1060],['Peer Advising',1150,980],['Unfinished Wing',1180,860],['Retake',1070,760],['Waitlist',880,700],['Mailroom',940,810],['Lost & Found',870,900],['Welcome Center',860,1020],
- ['Officer Training',690,790],['Rank and File',520,890],['Trade School',670,1040],['Family Seat',540,1110],['Fellows Only',370,1150],['Poste Restante',300,1050],['Ruined',340,950],['Field of Study',330,820],
+ ['Start Here',1010,1165],['Class of 2027',1010,1060],['Welcome Center',860,1020],['Lost & Found',870,900],['Peer Advising',1150,980],['Unfinished Wing',1180,860],['Retake',1070,760],['Mailroom',940,810],['Waitlist',880,700],
+ ['Officer Training',690,790],['Trade School',670,1040],['Family Seat',540,1110],['Rank and File',520,890],['Field of Study',330,820],['Ruined',340,950],['Poste Restante',300,1050],['Fellows Only',370,1150],
  ['Rivalry Week',80,1070],['Summer Regatta',130,740],['Picnic Games',110,490],['Polar Plunge',100,130],
- ['Pen Names',330,290],['First Editions',320,430],['Restricted Shelf',370,560],['Periodicals',630,520],['Founding Documents',550,390],['Clinch Archive',680,270],['Millennium Stacks',490,80],['Circulation',690,110],
+ ['Millennium Stacks',490,80],['Circulation',690,110],['Clinch Archive',680,270],['Founding Documents',550,390],['Periodicals',630,520],['Restricted Shelf',370,560],['First Editions',320,430],['Pen Names',330,290],
  ['Occult Career Center',790,100],['Interspecies Mixer',940,360],['Full Moon Observatory',1050,250],['Blood Bank',1020,70],['Monster Row',1200,80],['Familiar\'s Lounge',1100,360],['Cryptid Watch',1040,500],['Psychic Services',1140,490],
- ['Bloodline Admissions',1340,500],['Expedition Credit',1560,450],['Dragon Paddock',1620,590],['Oracle Registrar',1720,520],['Fae Tithe',1720,360],['Trial by Combat',1500,280],['Rebel Assembly',1380,130],['Hired Blade',1680,130],
+ ['Bloodline Admissions',1340,500],['Trial by Combat',1500,280],['Rebel Assembly',1380,130],['Hired Blade',1680,130],['Fae Tithe',1720,360],['Expedition Credit',1560,450],['Dragon Paddock',1620,590],['Oracle Registrar',1720,520],
  ['Grave Diggers',1880,110],['Stargazers',1850,380],['Tea Society',1850,740],['Zine Club',1900,1070],
- ['Chapter House',1720,1050],['Donor Wall',1690,1130],['Podcast Studio',1560,1100],['Continuing Education',1400,1140],['Office Hours',1390,1040],['Homecoming',1610,930],['Kiss Cam',1660,740],['Family Housing',1450,720]
+ ['Chapter House',1720,1050],['Homecoming',1610,930],['Kiss Cam',1660,740],['Family Housing',1450,720],['Office Hours',1390,1040],['Continuing Education',1400,1140],['Donor Wall',1690,1130],['Podcast Studio',1560,1100]
 ];
 const LOCS=RAW.map(([name,x,y],i)=>{
   const id=slug(name),bid=B[ALIAS[id]||id]?(ALIAS[id]||id):null;
@@ -360,34 +360,34 @@ const N=LOCS.length;
    SEG[i] = via points for the leg from stop i to stop i+1 (the last leg returns to Start Here). */
 const SEG=[
  [],
- [[1060,1010],[1110,1000]],
+ [[930,1055]],
+ [[880,960]],
+ [[960,945],[1060,975]],
  [[1150,925]],
  [[1110,810]],
- [[990,715],[940,700]],
+ [[1000,775]],
  [[900,760]],
- [[900,850]],
- [[880,960]],
- [[790,970],[740,905],[705,840]],
- [[640,860],[560,870]],
- [[590,930],[640,975]],
+ [[800,715],[735,765]],
+ [[700,880],[720,960]],
  [[600,1085]],
- [[470,1140]],
- [[310,1110]],
+ [[525,1050],[510,960]],
+ [[430,860],[370,840]],
+ [[300,850],[275,900]],
  [[330,1000]],
- [[275,900],[300,850]],
- [[235,880],[200,950],[150,1010]],
+ [[310,1110]],
+ [[250,1140],[160,1120]],
  [[170,1000],[195,920],[170,840]],
  [[95,690],[110,630],[100,560]],
  [[50,400],[70,310],[90,220]],
- [[210,128],[300,110],[370,150],[350,230]],
- [[345,360]],
- [[360,500]],
- [[460,560],[540,570],[590,545]],
- [[600,460],[580,420]],
- [[620,350],[660,310]],
- [[690,210],[640,150],[560,125]],
+ [[210,128],[300,108],[400,105]],
  [[540,120],[620,140]],
- [[745,125]],
+ [[720,200]],
+ [[660,310],[620,350]],
+ [[580,420],[600,460]],
+ [[590,545],[540,570],[460,560]],
+ [[360,500]],
+ [[345,360]],
+ [[400,250],[440,170],[540,135],[640,148],[745,125]],
  [[780,215],[852,283],[915,320]],
  [[985,305]],
  [[1000,190],[1010,130]],
@@ -396,32 +396,32 @@ const SEG=[
  [[1070,430]],
  [[1090,520]],
  [[1190,400],[1250,320],[1340,350],[1345,430]],
- [[1420,490],[1500,470]],
- [[1590,520]],
- [[1670,570]],
- [[1745,440]],
- [[1650,365],[1560,340]],
+ [[1345,430],[1355,340],[1420,300]],
  [[1420,250],[1385,200]],
  [[1440,200],[1530,215],[1640,195]],
- [[1750,200],[1820,220],[1880,170]],
+ [[1690,210],[1705,290]],
+ [[1680,390],[1610,415]],
+ [[1590,520]],
+ [[1670,570]],
+ [[1780,450],[1860,330],[1900,280],[1900,200]],
  [[1900,200],[1900,280],[1860,330]],
  [[1850,470],[1860,570],[1830,650]],
  [[1820,800],[1830,880],[1860,980]],
  [[1810,1060]],
- [[1700,1100]],
- [[1630,1120]],
- [[1480,1130]],
- [[1380,1090]],
- [[1460,1010],[1550,975]],
+ [[1670,990]],
  [[1620,880],[1640,830]],
  [[1600,790],[1520,790]],
- [[1430,790],[1410,880],[1380,950],[1345,950],[1285,950],[1190,975],[1100,1030],[1030,1090]]
+ [[1430,790],[1410,880],[1395,960]],
+ [[1380,1090]],
+ [[1480,1135],[1560,1150],[1630,1140]],
+ [[1630,1120]],
+ [[1480,1050],[1400,985],[1350,950],[1285,950],[1190,975],[1100,1030],[1030,1090]]
 ];
 const missing=BLD.filter(b=>!LOCS.some(l=>l.bids.includes(b.id))&&!['sessions','night'].includes(b.region));
 if(missing.length)console.warn('Locations not on the map:',missing.map(b=>b.name));
 
 const KEY='romanceopoly-2027-v2';
-const ORDER_V=2; // bump when the stop order changes (saved token positions are indexes)
+const ORDER_V=3; // bump when the stop order changes (saved token positions are indexes)
 const DEFAULT={orderV:ORDER_V,sinceExport:0,dark:{},major:null,minor:null,pos:0,laps:0,awaiting:null,entries:{},log:[],rules:{dice:1,skipDone:true,mustFinish:true},showPath:false};
 let S=load();
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r){const o={...DEFAULT,...r,rules:{...DEFAULT.rules,...(r.rules||{})}};if(o.orderV!==ORDER_V){o.orderV=ORDER_V;o.pos=0;o.awaiting=null}return o}}catch(e){}return structuredClone(DEFAULT)}
@@ -501,6 +501,7 @@ function rollHint(kind){
 /* ---------- board ---------- */
 const board=$('board');
 LOCS.forEach(L=>{
+  if(L.kind==='start')return; // no pin for Start Here: the token waits there
   const b=document.createElement('button');
   b.className='pin';b.id='pin-'+L.id;
   b.style.left=(L.x/IMG_W*100)+'%';b.style.top=(L.y/IMG_H*100)+'%';
@@ -529,7 +530,8 @@ function placeToken(i,hop){
 /* ---------- render ---------- */
 function render(){
   LOCS.forEach(L=>{
-    const p=$('pin-'+L.id),st=locStatus(L),dot=p.firstChild;
+    const p=$('pin-'+L.id);if(!p)return;
+    const st=locStatus(L),dot=p.firstChild;
     const e=L.kind==='single'?S.entries[L.bids[0]]:null,cover=st==='complete'&&e&&e.cover;
     const honors=L.kind==='single'&&B[L.bids[0]].type==='Honors';
     p.className='pin '+st+(L.kind==='group'?' group':'')+(cover?' hascover':'')+(honors?' honors':'')+(isPresident(L.name)?' president':'');
@@ -642,16 +644,19 @@ async function doRoll(kind){
   renderDice(lastRoll);
   await sleep(350);
   let i=S.pos,steps=total,lapped=false;const reg=activeRegions(kind);
+  let route=[]; // waypoints since the last landing; stops this die doesn't count are passed without stopping
   while(steps>0){
     const from=i;i=(i+1)%N;
     if(i===0){S.laps++;lapped=true}
-    // walk the token along the drawn road to the next stop
-    $('token').classList.add('fast');
-    for(const [vx,vy] of SEG[from]||[]){placeXY(vx,vy);await sleep(80)}
-    $('token').classList.remove('fast');
-    placeToken(i,true);S.pos=i;
-    await sleep(240);
-    if(isKind(LOCS[i],kind,reg)&&(!S.rules.skipDone||locStatus(LOCS[i])!=='complete'))steps--;
+    route.push(...(SEG[from]||[]));
+    if(isKind(LOCS[i],kind,reg)&&(!S.rules.skipDone||locStatus(LOCS[i])!=='complete')){
+      $('token').classList.add('fast');
+      for(const [vx,vy] of route){placeXY(vx,vy);await sleep(80)}
+      $('token').classList.remove('fast');
+      route=[];placeToken(i,true);S.pos=i;
+      await sleep(240);
+      steps--;
+    }
   }
   const L=LOCS[i];
   S.awaiting=locStatus(L)==='complete'?null:i;
