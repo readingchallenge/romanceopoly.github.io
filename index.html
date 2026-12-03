@@ -54,6 +54,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16p
 .pin:hover .tip{opacity:1}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,165,40,.7)}50%{box-shadow:0 0 0 .7vw rgba(224,165,40,0)}}
 .token{position:absolute;width:3.4%;aspect-ratio:1;transform:translate(-50%,-112%);transition:left .22s ease-in-out,top .22s ease-in-out;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.token.fast{transition:left .08s linear,top .08s linear}
 .token.hop{animation:hop .22s}
 @keyframes hop{50%{margin-top:-1.2%}}
 .token svg{width:100%;height:100%}
@@ -355,6 +356,67 @@ const LOCS=RAW.map(([name,x,y],i)=>{
   return{i,id,name,x,y,kind:'start',bids:[],region:'general'};
 });
 const N=LOCS.length;
+/* Waypoints between each stop and the next (board-image pixels), traced by hand along the roads, bridges and trails drawn in the board art.
+   SEG[i] = via points for the leg from stop i to stop i+1 (the last leg returns to Start Here). */
+const SEG=[
+ [],
+ [[1060,1010],[1110,1000]],
+ [[1150,925]],
+ [[1110,810]],
+ [[990,715],[940,700]],
+ [[900,760]],
+ [[900,850]],
+ [[880,960]],
+ [[790,975],[700,970],[600,975],[520,1000],[520,1060]],
+ [[600,1085]],
+ [[720,960],[700,880]],
+ [[640,860],[560,870]],
+ [[450,940],[400,965]],
+ [[275,900],[300,850]],
+ [[240,900],[245,1000]],
+ [[310,1110]],
+ [[250,1140],[160,1120]],
+ [[170,1000],[195,920],[170,840]],
+ [[95,690],[110,630],[100,560]],
+ [[50,400],[70,310],[90,220]],
+ [[210,128],[300,110],[370,150],[350,230]],
+ [[345,360]],
+ [[360,500]],
+ [[460,560],[540,570],[590,545]],
+ [[600,460],[580,420]],
+ [[620,350],[660,310]],
+ [[720,200]],
+ [[620,140],[540,120]],
+ [[600,140],[700,150],[770,150]],
+ [[780,215],[850,282],[930,275],[990,200],[1010,130]],
+ [[1110,110]],
+ [[1190,170],[1130,230]],
+ [[1075,310]],
+ [[1030,380]],
+ [[950,430],[1000,480]],
+ [[1090,520]],
+ [[1190,400],[1250,320],[1340,350],[1345,430]],
+ [[1420,580],[1520,600]],
+ [[1670,570]],
+ [[1640,490]],
+ [[1610,415],[1680,390]],
+ [[1650,365],[1560,340]],
+ [[1420,250],[1385,200]],
+ [[1440,200],[1530,215],[1640,195]],
+ [[1750,200],[1820,220],[1880,170]],
+ [[1900,200],[1900,280],[1860,330]],
+ [[1850,470],[1860,570],[1830,650]],
+ [[1820,800],[1830,880],[1860,980]],
+ [[1790,1000],[1690,975],[1620,880],[1540,830],[1470,780]],
+ [[1520,790],[1600,790]],
+ [[1640,830],[1620,880]],
+ [[1670,990]],
+ [[1700,1100]],
+ [[1630,1120]],
+ [[1480,1130]],
+ [[1380,1090]],
+ [[1400,985],[1350,950],[1285,950],[1190,975],[1100,1030],[1030,1090]]
+];
 const missing=BLD.filter(b=>!LOCS.some(l=>l.bids.includes(b.id))&&!['sessions','night'].includes(b.region));
 if(missing.length)console.warn('Locations not on the map:',missing.map(b=>b.name));
 
@@ -445,7 +507,18 @@ LOCS.forEach(L=>{
   b.addEventListener('click',()=>openLoc(L.i));
   board.appendChild(b);
 });
-$('pathsvg').innerHTML=`<polyline points="${LOCS.concat([LOCS[0]]).map(s=>s.x+','+s.y).join(' ')}" fill="none" stroke="#6b4a8a" stroke-opacity=".55" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>`;
+const legPts=i=>[[LOCS[i].x,LOCS[i].y],...(SEG[i]||[]),[LOCS[(i+1)%N].x,LOCS[(i+1)%N].y]];
+function legPath(P){ // smooth through the stops, curving around the via points
+  if(P.length===2)return 'L'+P[1].join(' ');
+  let d='';
+  for(let k=1;k<P.length-1;k++){
+    const e=k===P.length-2?P[k+1]:[(P[k][0]+P[k+1][0])/2,(P[k][1]+P[k+1][1])/2];
+    d+=`Q${P[k][0]} ${P[k][1]} ${e[0]} ${e[1]}`;
+  }
+  return d;
+}
+$('pathsvg').innerHTML=`<path d="M${LOCS[0].x} ${LOCS[0].y}${LOCS.map((_,i)=>legPath(legPts(i))).join('')}" fill="none" stroke="#6b4a8a" stroke-opacity=".7" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round" stroke-linejoin="round"/>`;
+function placeXY(x,y){const t=$('token');t.style.left=(x/IMG_W*100)+'%';t.style.top=(y/IMG_H*100)+'%'}
 function placeToken(i,hop){
   const t=$('token'),L=LOCS[i];
   t.style.left=(L.x/IMG_W*100)+'%';t.style.top=(L.y/IMG_H*100)+'%';
@@ -569,8 +642,12 @@ async function doRoll(kind){
   await sleep(350);
   let i=S.pos,steps=total,lapped=false;const reg=activeRegions(kind);
   while(steps>0){
-    i=(i+1)%N;
+    const from=i;i=(i+1)%N;
     if(i===0){S.laps++;lapped=true}
+    // walk the token along the drawn road to the next stop
+    $('token').classList.add('fast');
+    for(const [vx,vy] of SEG[from]||[]){placeXY(vx,vy);await sleep(80)}
+    $('token').classList.remove('fast');
     placeToken(i,true);S.pos=i;
     await sleep(240);
     if(isKind(LOCS[i],kind,reg)&&(!S.rules.skipDone||locStatus(LOCS[i])!=='complete'))steps--;

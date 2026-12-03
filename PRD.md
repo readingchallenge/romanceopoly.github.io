@@ -2,7 +2,7 @@
 
 > Living document. Update it whenever requirements, rules, or decisions change, and add a line to the Changelog at the bottom.
 
-**Owner:** Jane · **Status:** Draft v0.29 · **Last updated:** 2026-11-24
+**Owner:** Jane · **Status:** Draft v0.30 · **Last updated:** 2026-11-24
 
 ---
 
@@ -162,7 +162,7 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 
 ### Implemented
 
-- **Board:** pins with status styling (todo, reading, partial, complete, DNF, honors, group). Hover tooltips. Zoom slider. Optional dotted path overlay. Animated token.
+- **Board:** pins with status styling (todo, reading, partial, complete, DNF, honors, group). Hover tooltips. Zoom slider. Optional dotted path overlay that follows the roads, bridges and trails drawn in the board art (hand-traced, see `SEG` in `index.html`). The token walks along that path from stop to stop.
 - **Dice:** separate Core and Honors rolls with animated movement. Roll buttons disable when no open buildings of that tier remain.
 - **Building modal:** prompt, status selector, title, author, start and end dates, half-star rating, notes, and cover image (upload or paste, resized to 320 px JPEG). Tabs for group spaces. "Use assigned book" for Study Sessions and Night School. "Place my token here" and "Clear this building".
 - **Progress:** header summary, Core progress bar, per-region bars with badges, journey log (last 12 shown, 60 kept).
@@ -191,6 +191,7 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 
 - [ ] **Match Week Champion:** define a match week (dates? which weeks?), how teams work (is the team your major's map area?), who wins a week, and how an entry is tied to a match week.
 - [ ] Summa Cum Laude says "in the same year". The app only covers 2027, so this isn't checked separately.
+- [ ] **Path tracing needs review.** The route was traced by eye from the board art, so some stretches (Ruinous Arts, Applied Mythology, Current Affairs) only roughly follow the roads. Review with "Show path" on and note any leg that should change.
 - [ ] Rename "building" to "location" in the code (UI text and the Rules modal are done).
 
 **Other**
@@ -275,3 +276,4 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 - **2026-11-24:** Added awards, with Honors Graduate redefined as all 3 Honors in any department (v0.27).
 - **2026-11-24:** Added a creator credit and link to Francesca's challenge in the footer (v0.28).
 - **2026-11-24:** Footer names Francesca's blog, Under the Covers, and credits Jane (@scribblerjane) for the build (v0.29).
+- **2026-12-03:** The path overlay and token movement now follow the roads drawn in the board art, hand-traced (v0.30).
