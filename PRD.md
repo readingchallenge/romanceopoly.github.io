@@ -2,7 +2,7 @@
 
 > Living document. Update it whenever requirements, rules, or decisions change, and add a line to the Changelog at the bottom.
 
-**Owner:** Jane · **Status:** Draft v0.30 · **Last updated:** 2026-11-24
+**Owner:** Jane · **Status:** Draft v0.31 · **Last updated:** 2026-11-24
 
 ---
 
@@ -191,6 +191,7 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 
 - [ ] **Match Week Champion:** define a match week (dates? which weeks?), how teams work (is the team your major's map area?), who wins a week, and how an entry is tied to a match week.
 - [ ] Summa Cum Laude says "in the same year". The app only covers 2027, so this isn't checked separately.
+- [x] **Stop order:** within each area, stops are linked nearest-first, then the path moves to the next area. Areas run clockwise: General Studies, Ruinous Arts, Events, Special Collections, Unnatural Sciences, Applied Mythology, Clubs, Current Affairs, then back to Start Here. Saved token positions reset to Start Here when the order changes.
 - [ ] **Path tracing needs review.** The route was traced by eye from the board art, so some stretches (Ruinous Arts, Applied Mythology, Current Affairs) only roughly follow the roads. Review with "Show path" on and note any leg that should change.
 - [ ] Rename "building" to "location" in the code (UI text and the Rules modal are done).
 
@@ -277,3 +278,4 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 - **2026-11-24:** Added a creator credit and link to Francesca's challenge in the footer (v0.28).
 - **2026-11-24:** Footer names Francesca's blog, Under the Covers, and credits Jane (@scribblerjane) for the build (v0.29).
 - **2026-12-03:** The path overlay and token movement now follow the roads drawn in the board art, hand-traced (v0.30).
+- **2026-12-03:** Reordered the stops within each area so linked stops are neighbors, then area to area (v0.31). Saved token positions reset once.

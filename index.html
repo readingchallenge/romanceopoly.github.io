@@ -340,13 +340,13 @@ const ALIAS={'field-of-study':'field-study'}; // map label → table name
 /* Board pins in dice-path order: [map label, x, y] in board-image pixels. */
 const RAW=[
  ['Start Here',1010,1165],['Class of 2027',1010,1060],['Peer Advising',1150,980],['Unfinished Wing',1180,860],['Retake',1070,760],['Waitlist',880,700],['Mailroom',940,810],['Lost & Found',870,900],['Welcome Center',860,1020],
- ['Family Seat',540,1110],['Trade School',670,1040],['Officer Training',690,790],['Rank and File',520,890],['Ruined',340,950],['Field of Study',330,820],['Poste Restante',300,1050],['Fellows Only',370,1150],
+ ['Officer Training',690,790],['Rank and File',520,890],['Trade School',670,1040],['Family Seat',540,1110],['Fellows Only',370,1150],['Poste Restante',300,1050],['Ruined',340,950],['Field of Study',330,820],
  ['Rivalry Week',80,1070],['Summer Regatta',130,740],['Picnic Games',110,490],['Polar Plunge',100,130],
- ['Pen Names',330,290],['First Editions',320,430],['Restricted Shelf',370,560],['Periodicals',630,520],['Founding Documents',550,390],['Clinch Archive',680,270],['Circulation',690,110],['Millennium Stacks',490,80],
- ['Occult Career Center',790,100],['Blood Bank',1020,70],['Monster Row',1200,80],['Full Moon Observatory',1050,250],['Familiar\'s Lounge',1100,360],['Interspecies Mixer',940,360],['Cryptid Watch',1040,500],['Psychic Services',1140,490],
- ['Bloodline Admissions',1340,500],['Dragon Paddock',1620,590],['Oracle Registrar',1720,520],['Expedition Credit',1560,450],['Fae Tithe',1720,360],['Trial by Combat',1500,280],['Rebel Assembly',1380,130],['Hired Blade',1680,130],
+ ['Pen Names',330,290],['First Editions',320,430],['Restricted Shelf',370,560],['Periodicals',630,520],['Founding Documents',550,390],['Clinch Archive',680,270],['Millennium Stacks',490,80],['Circulation',690,110],
+ ['Occult Career Center',790,100],['Interspecies Mixer',940,360],['Full Moon Observatory',1050,250],['Blood Bank',1020,70],['Monster Row',1200,80],['Familiar\'s Lounge',1100,360],['Cryptid Watch',1040,500],['Psychic Services',1140,490],
+ ['Bloodline Admissions',1340,500],['Expedition Credit',1560,450],['Dragon Paddock',1620,590],['Oracle Registrar',1720,520],['Fae Tithe',1720,360],['Trial by Combat',1500,280],['Rebel Assembly',1380,130],['Hired Blade',1680,130],
  ['Grave Diggers',1880,110],['Stargazers',1850,380],['Tea Society',1850,740],['Zine Club',1900,1070],
- ['Family Housing',1450,720],['Kiss Cam',1660,740],['Homecoming',1610,930],['Chapter House',1720,1050],['Donor Wall',1690,1130],['Podcast Studio',1560,1100],['Continuing Education',1400,1140],['Office Hours',1390,1040]
+ ['Chapter House',1720,1050],['Donor Wall',1690,1130],['Podcast Studio',1560,1100],['Continuing Education',1400,1140],['Office Hours',1390,1040],['Homecoming',1610,930],['Kiss Cam',1660,740],['Family Housing',1450,720]
 ];
 const LOCS=RAW.map(([name,x,y],i)=>{
   const id=slug(name),bid=B[ALIAS[id]||id]?(ALIAS[id]||id):null;
@@ -367,15 +367,15 @@ const SEG=[
  [[900,760]],
  [[900,850]],
  [[880,960]],
- [[790,975],[700,970],[600,975],[520,1000],[520,1060]],
- [[600,1085]],
- [[720,960],[700,880]],
+ [[790,970],[740,905],[705,840]],
  [[640,860],[560,870]],
- [[450,940],[400,965]],
- [[275,900],[300,850]],
- [[240,900],[245,1000]],
+ [[590,930],[640,975]],
+ [[600,1085]],
+ [[470,1140]],
  [[310,1110]],
- [[250,1140],[160,1120]],
+ [[330,1000]],
+ [[275,900],[300,850]],
+ [[235,880],[200,950],[150,1010]],
  [[170,1000],[195,920],[170,840]],
  [[95,690],[110,630],[100,560]],
  [[50,400],[70,310],[90,220]],
@@ -385,21 +385,21 @@ const SEG=[
  [[460,560],[540,570],[590,545]],
  [[600,460],[580,420]],
  [[620,350],[660,310]],
- [[720,200]],
- [[620,140],[540,120]],
- [[600,140],[700,150],[770,150]],
- [[780,215],[850,282],[930,275],[990,200],[1010,130]],
+ [[690,210],[640,150],[560,125]],
+ [[540,120],[620,140]],
+ [[745,125]],
+ [[780,215],[852,283],[915,320]],
+ [[985,305]],
+ [[1000,190],[1010,130]],
  [[1110,110]],
- [[1190,170],[1130,230]],
- [[1075,310]],
- [[1030,380]],
- [[950,430],[1000,480]],
+ [[1190,170],[1135,235],[1105,300]],
+ [[1070,430]],
  [[1090,520]],
  [[1190,400],[1250,320],[1340,350],[1345,430]],
- [[1420,580],[1520,600]],
+ [[1420,490],[1500,470]],
+ [[1590,520]],
  [[1670,570]],
- [[1640,490]],
- [[1610,415],[1680,390]],
+ [[1745,440]],
  [[1650,365],[1560,340]],
  [[1420,250],[1385,200]],
  [[1440,200],[1530,215],[1640,195]],
@@ -407,23 +407,24 @@ const SEG=[
  [[1900,200],[1900,280],[1860,330]],
  [[1850,470],[1860,570],[1830,650]],
  [[1820,800],[1830,880],[1860,980]],
- [[1790,1000],[1690,975],[1620,880],[1540,830],[1470,780]],
- [[1520,790],[1600,790]],
- [[1640,830],[1620,880]],
- [[1670,990]],
+ [[1810,1060]],
  [[1700,1100]],
  [[1630,1120]],
  [[1480,1130]],
  [[1380,1090]],
- [[1400,985],[1350,950],[1285,950],[1190,975],[1100,1030],[1030,1090]]
+ [[1460,1010],[1550,975]],
+ [[1620,880],[1640,830]],
+ [[1600,790],[1520,790]],
+ [[1430,790],[1410,880],[1380,950],[1345,950],[1285,950],[1190,975],[1100,1030],[1030,1090]]
 ];
 const missing=BLD.filter(b=>!LOCS.some(l=>l.bids.includes(b.id))&&!['sessions','night'].includes(b.region));
 if(missing.length)console.warn('Locations not on the map:',missing.map(b=>b.name));
 
 const KEY='romanceopoly-2027-v2';
-const DEFAULT={sinceExport:0,dark:{},major:null,minor:null,pos:0,laps:0,awaiting:null,entries:{},log:[],rules:{dice:1,skipDone:true,mustFinish:true},showPath:false};
+const ORDER_V=2; // bump when the stop order changes (saved token positions are indexes)
+const DEFAULT={orderV:ORDER_V,sinceExport:0,dark:{},major:null,minor:null,pos:0,laps:0,awaiting:null,entries:{},log:[],rules:{dice:1,skipDone:true,mustFinish:true},showPath:false};
 let S=load();
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r)return{...DEFAULT,...r,rules:{...DEFAULT.rules,...(r.rules||{})}};}catch(e){}return structuredClone(DEFAULT)}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r){const o={...DEFAULT,...r,rules:{...DEFAULT.rules,...(r.rules||{})}};if(o.orderV!==ORDER_V){o.orderV=ORDER_V;o.pos=0;o.awaiting=null}return o}}catch(e){}return structuredClone(DEFAULT)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save — browser storage may be full. Use Export to back up your data.')}}
 const today=()=>new Date().toLocaleDateString('en-CA');
 const $=id=>document.getElementById(id);
@@ -824,7 +825,7 @@ $('btnExport').onclick=()=>{S.sinceExport=0;save();$('toast').classList.remove('
   a.download=`romanceopoly-2027-${today()}.json`;a.click()};
 $('btnImport').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const d=JSON.parse(await f.text());if(!d.entries)throw 0;if(confirm('Replace current progress with this file?')){S={...DEFAULT,...d};save();render()}}catch{alert('That file doesn’t look like a Romanceopoly export.')}e.target.value=''};
+  try{const d=JSON.parse(await f.text());if(!d.entries)throw 0;if(confirm('Replace current progress with this file?')){S={...DEFAULT,...d};if(S.orderV!==ORDER_V){S.orderV=ORDER_V;S.pos=0;S.awaiting=null}save();render()}}catch{alert('That file doesn’t look like a Romanceopoly export.')}e.target.value=''};
 $('btnReset').onclick=()=>{if(confirm('Reset ALL progress? (Export first if you want a backup.)')){S=structuredClone(DEFAULT);save();render()}};
 
 render();
