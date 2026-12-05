@@ -131,6 +131,24 @@ textarea{resize:vertical;min-height:60px}
 .linkbtn{border:0;background:none;color:var(--plum);text-decoration:underline;font-size:13px;padding:0}
 .mfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:space-between}
 .small{font-size:12px;color:var(--muted)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.slot{border:2px dashed var(--line);border-radius:12px;padding:8px 12px;background:#fff;min-height:54px}
+.slot.on{border-style:solid}
+.slot .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.slot .v{font-weight:700}
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.dcard{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.dcard.sel{box-shadow:0 0 0 2px var(--c)}
+.dcard h4{margin:0;font-size:15px}
+.dcard p{margin:0;font-size:13px;line-height:1.45}
+.dcard .acts{display:flex;gap:6px;margin-top:auto}
+.dcard .acts button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 8px;font-weight:600;font-size:12px}
+.dcard .acts button.on{background:var(--c);border-color:var(--c);color:#fff}
+.dcard .acts button:disabled{opacity:.4;cursor:not-allowed}
+.dcard .more{background:none;border:0;padding:0;text-align:left;color:var(--muted);font-size:12px;font-weight:600;text-decoration:underline}
+.dcard ol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.45}
+@media(max-width:560px){.slots{grid-template-columns:1fr}}
+
 .rules ol{padding-left:20px;margin:6px 0 12px}
 .rules li{margin:5px 0}
 .rules .opt{display:flex;gap:8px;align-items:center;margin:6px 0}
@@ -614,24 +632,46 @@ function renderProgress(dg){
 /* ---------- elect my degree (modal) ---------- */
 $('btnDegree').onclick=()=>{
   openM2('Elect my degree','<div id="degBody"></div>');
+  $('m2body').onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.exp){const r=t.dataset.exp;degOpen.has(r)?degOpen.delete(r):degOpen.add(r);fillDegree();return}
+    if(t.dataset.pick&&!t.disabled){
+      const r=t.dataset.pick,k=t.dataset.slot;
+      if(S[k]===r){S[k]=null;addLog('Cleared '+k)}
+      else{S[k]=r;addLog('Declared '+k+': '+REGIONS[r].label)}
+      save();render();fillDegree();
+    }
+  };
   $('m2body').onchange=e=>{
     const t=e.target;
-    if(t.id==='selMajor'){S.major=t.value||null;if(S.minor===S.major)S.minor=null;addLog(S.major?'Declared major: '+REGIONS[S.major].label:'Cleared major')}
-    else if(t.id==='selMinor'){S.minor=t.value||null;if(S.minor===S.major)S.major=null;addLog(S.minor?'Declared minor: '+REGIONS[S.minor].label:'Cleared minor')}
-    else if(t.dataset.r){S.dark={...S.dark,[t.dataset.r]:t.checked};addLog(t.checked?'Sent '+REGIONS[t.dataset.r].label+' to Night School 🌙':'Brought '+REGIONS[t.dataset.r].label+' back to day classes')}
+    if(t.dataset.r){S.dark={...S.dark,[t.dataset.r]:t.checked};addLog(t.checked?'Sent '+REGIONS[t.dataset.r].label+' to Night School 🌙':'Brought '+REGIONS[t.dataset.r].label+' back to day classes')}
     else return;
     save();render();fillDegree();
   };
   fillDegree();
 };
+const degOpen=new Set();
 function fillDegree(){
-  const opts=(other,cur)=>'<option value="">— Declare —</option>'+ACAD.map(r=>`<option value="${r}" ${r===cur?'selected':''} ${r===other?'disabled':''}>${REGIONS[r].label}</option>`).join('');
+  const slot=(k,r)=>`<div class="slot ${r?'on':''}" ${r?`style="border-color:${REGIONS[r].color}"`:''}><div class="k">${k}</div><div class="v">${r?esc(REGIONS[r].label):'<span class="small">Not declared</span>'}</div></div>`;
+  const card=r=>{
+    const R=REGIONS[r],core=coreOf(r),n=Math.min(REQ,doneN(core)),open=degOpen.has(r);
+    const isMj=S.major===r,isMn=S.minor===r;
+    return `<div class="dcard ${isMj||isMn?'sel':''}" style="--c:${R.color}">
+      <h4>${esc(R.label)}${isDark(r)?' 🌙':''}${isMj?' · Major':isMn?' · Minor':''}</h4>
+      <p>${esc(R.def||'')}</p>
+      <div class="small">${n?`You've read ${n} of ${REQ} here.`:'Nothing read here yet.'}</div>
+      <button class="more" data-exp="${r}" aria-expanded="${open}">${open?'Hide':'See'} the ${core.length} Core prompts</button>
+      ${open?`<ol>${core.map(b=>`<li>${esc(promptOf(b))}</li>`).join('')}</ol>`:''}
+      <div class="acts">
+        <button data-slot="major" data-pick="${r}" class="${isMj?'on':''}" ${isMn?'disabled':''}>${isMj?'✓ Major':'Make major'}</button>
+        <button data-slot="minor" data-pick="${r}" class="${isMn?'on':''}" ${isMj?'disabled':''}>${isMn?'✓ Minor':'Make minor'}</button>
+      </div>
+    </div>`;
+  };
   $('degBody').innerHTML=`
     <p class="small">You graduate after 20 books: 5 General Studies, 5 in your major, 5 in your minor and 5 electives. Pick two different departments. You can change them at any time and your progress is kept.</p>
-    <div class="row2">
-      <div><label class="f" style="margin-top:0">Major</label><select id="selMajor">${opts(S.minor,S.major)}</select><div class="small" style="margin-top:4px">${S.major?esc(REGIONS[S.major].def):''}</div></div>
-      <div><label class="f" style="margin-top:0">Minor</label><select id="selMinor">${opts(S.major,S.minor)}</select><div class="small" style="margin-top:4px">${S.minor?esc(REGIONS[S.minor].def):''}</div></div>
-    </div>
+    <div class="slots">${slot('Major',S.major)}${slot('Minor',S.minor)}</div>
+    <div class="dcards">${ACAD.map(card).join('')}</div>
     <h3 style="margin-top:20px;border-top:1px solid var(--line);padding-top:14px">🌙 Night School</h3>
     <p class="small">Missing a dark romance department? After hours, any department except General Studies can go dark. Tick it to swap its prompts for the Night School ones. It keeps its map locations, but your classes are at night. If it’s your major, use the name of the map area as your team.</p>
     <div>${ACAD.map(r=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:3px 14px 3px 0;white-space:nowrap"><input type="checkbox" data-r="${r}" ${isDark(r)?'checked':''}>${REGIONS[r].label}</label>`).join('')}</div>`;
@@ -789,7 +829,7 @@ $('btnPlace').onclick=()=>{S.pos=curLoc.i;addLog('Moved token to '+curLoc.name);
 $('btnClear').onclick=()=>{if(confirm('Clear everything entered for '+B[curB].name+'?')){delete S.entries[curB];save();fillModal();render()}};
 
 /* ---------- rules ---------- */
-function openM2(title,html){$('m2body').onchange=null;$('m2title').textContent=title;$('m2body').innerHTML=html;$('ov2').classList.add('open')}
+function openM2(title,html){$('m2body').onchange=null;$('m2body').onclick=null;$('m2title').textContent=title;$('m2body').innerHTML=html;$('ov2').classList.add('open')}
 $('m2close').onclick=()=>$('ov2').classList.remove('open');
 $('ov2').addEventListener('mousedown',e=>{if(e.target===$('ov2'))$('ov2').classList.remove('open')});
 $('btnRules').onclick=()=>{
