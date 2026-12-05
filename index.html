@@ -425,6 +425,30 @@ const ORDER_V=3; // bump when the stop order changes (saved token positions are 
 const DEFAULT={orderV:ORDER_V,sinceExport:0,dark:{},major:null,minor:null,pos:0,laps:0,awaiting:null,entries:{},log:[],rules:{dice:1,skipDone:true,mustFinish:true},showPath:false};
 let S=load();
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r){const o={...DEFAULT,...r,rules:{...DEFAULT.rules,...(r.rules||{})}};if(o.orderV!==ORDER_V){o.orderV=ORDER_V;o.pos=0;o.awaiting=null}return o}}catch(e){}return structuredClone(DEFAULT)}
+/* Clean untrusted data (imported files) so it can't break or abuse the page */
+function sanitize(d){
+  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  const num=(v,lo,hi,def)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):def};
+  const o={...structuredClone(DEFAULT)};
+  o.orderV=num(d.orderV,0,1e6,ORDER_V);
+  o.sinceExport=num(d.sinceExport,0,1e6,0);
+  o.pos=Math.floor(num(d.pos,0,1e4,0));
+  o.laps=Math.floor(num(d.laps,0,1e6,0));
+  o.awaiting=d.awaiting==null?null:Math.floor(num(d.awaiting,0,1e4,0));
+  o.major=ACAD.includes(d.major)?d.major:null;
+  o.minor=ACAD.includes(d.minor)&&d.minor!==o.major?d.minor:null;
+  o.showPath=d.showPath===true;
+  if(d.dark&&typeof d.dark==='object')for(const r of ACAD)if(d.dark[r]===true)o.dark[r]=true;
+  const r=d.rules&&typeof d.rules==='object'?d.rules:{};
+  o.rules={dice:r.dice===2?2:1,skipDone:r.skipDone!==false,mustFinish:r.mustFinish!==false};
+  if(d.entries&&typeof d.entries==='object')for(const k of Object.keys(d.entries)){
+    const e=d.entries[k];if(!e||typeof e!=='object'||!BLD.some(b=>b.id===k))continue;
+    o.entries[k]={status:['todo','reading','complete','dnf'].includes(e.status)?e.status:'todo',
+      title:str(e.title,300),author:str(e.author,300),
+      cover:/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(e.cover)?e.cover:'',
+      start:str(e.start,10),end:str(e.end,10),rating:num(e.rating,0,5,0),notes:str(e.notes,20000)}}
+  if(Array.isArray(d.log))o.log=d.log.slice(0,60).filter(l=>l&&typeof l==='object').map(l=>({t:str(l.t,500),d:str(l.d,10)}));
+  return o}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save — browser storage may be full. Use Export to back up your data.')}}
 const today=()=>new Date().toLocaleDateString('en-CA');
 const $=id=>document.getElementById(id);
@@ -547,7 +571,7 @@ function render(){
   placeToken(S.pos);
   const dg=degree();
   renderProgress(dg);updUndo();
-  $('log').innerHTML=S.log.map(l=>`<li><b>${l.d.slice(5)}</b> ${esc(l.t)}</li>`).join('')||'<li>Nothing yet — roll the dice!</li>';
+  $('log').innerHTML=S.log.map(l=>`<li><b>${esc(String(l.d).slice(5))}</b> ${esc(l.t)}</li>`).join('')||'<li>Nothing yet — roll the dice!</li>';
   const cur=LOCS[S.pos],boardDone=LOCS.every(l=>l.kind==='start'||locStatus(l)==='complete');
   $('here').innerHTML=`Token on <b>${esc(cur.name)}</b>`+(S.awaiting!=null?` — <b>finish or pass</b> before rolling.`:'.')+(S.awaiting==null?(()=>{const h=rollHint('Core')||'';return h?' <span class="small">'+esc(h)+'</span>':''})():'');
   const blocked=moving||(S.rules.mustFinish&&S.awaiting!=null);
@@ -830,7 +854,7 @@ $('btnExport').onclick=()=>{S.sinceExport=0;save();$('toast').classList.remove('
   a.download=`romanceopoly-2027-${today()}.json`;a.click()};
 $('btnImport').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const d=JSON.parse(await f.text());if(!d.entries)throw 0;if(confirm('Replace current progress with this file?')){S={...DEFAULT,...d};if(S.orderV!==ORDER_V){S.orderV=ORDER_V;S.pos=0;S.awaiting=null}save();render()}}catch{alert('That file doesn’t look like a Romanceopoly export.')}e.target.value=''};
+  try{const d=JSON.parse(await f.text());if(!d.entries)throw 0;if(confirm('Replace current progress with this file?')){S=sanitize(d);if(S.orderV!==ORDER_V){S.orderV=ORDER_V;S.pos=0;S.awaiting=null}save();render()}}catch{alert('That file doesn’t look like a Romanceopoly export.')}e.target.value=''};
 $('btnReset').onclick=()=>{if(confirm('Reset ALL progress? (Export first if you want a backup.)')){S=structuredClone(DEFAULT);save();render()}};
 
 render();
