@@ -131,6 +131,7 @@ textarea{resize:vertical;min-height:60px}
 .linkbtn{border:0;background:none;color:var(--plum);text-decoration:underline;font-size:13px;padding:0}
 .mfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:space-between}
 .small{font-size:12px;color:var(--muted)}
+.save-note{margin:10px 0 0;padding:8px 12px;border-left:4px solid #d8b95a;background:#fff;border-radius:8px;font-size:14px}
 .slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
 .slot{border:2px dashed var(--line);border-radius:12px;padding:8px 12px;background:#fff;min-height:54px}
 .slot.on{border-style:solid}
@@ -221,7 +222,8 @@ header{position:sticky;top:0;z-index:20}
 <section class="intro">
   <details id="introBox" open>
     <summary><span class="tag">How it works</span><span class="one">Choose your own 2027 romance reading challenge.</span><span class="chev">▾</span></summary>
-    <div class="body">Choose your own 2027 romance reading challenge with Romanceopoly! Every building on this map is a reading prompt, and you get to build your own class schedule for the year. Roll the dice or pick your prompts one by one, then finish 20 prompts and graduate with the Class of 2027.</div>
+    <div class="body">Choose your own 2027 romance reading challenge with Romanceopoly! Every building on this map is a reading prompt, and you get to build your own class schedule for the year. Roll the dice or pick your prompts one by one, then finish 20 prompts and graduate with the Class of 2027.
+      <p class="save-note"><b>💾 Your progress lives in this browser only.</b> There are no accounts and nothing is sent to a server. Clearing your browser data, using a private window, or switching browsers or devices will erase it. Use <b>Export</b> (top of the page) to save a backup file, and <b>Import</b> to restore it or move to another device. Export regularly, since the app only reminds you after every few finished books.</p></div>
   </details>
 </section>
 <div id="banner" class="banner"></div>
@@ -313,7 +315,7 @@ header{position:sticky;top:0;z-index:20}
   <div class="mbody" id="m2body"></div>
 </div></div>
 
-<div class="toast" id="toast"><span>💾 You've finished a few books since your last backup.</span><button id="toastExport">Export now</button><button class="x" id="toastX" aria-label="Dismiss">×</button></div>
+<div class="toast" id="toast"><span>💾 You have books that aren't backed up yet.</span><button id="toastExport">Export now</button><button class="x" id="toastX" aria-label="Dismiss">×</button></div>
 
 <script src="data.js"></script>
 <script>
@@ -440,7 +442,7 @@ if(missing.length)console.warn('Locations not on the map:',missing.map(b=>b.name
 
 const KEY='romanceopoly-2027-v2';
 const ORDER_V=3; // bump when the stop order changes (saved token positions are indexes)
-const DEFAULT={orderV:ORDER_V,sinceExport:0,dark:{},major:null,minor:null,pos:0,laps:0,awaiting:null,entries:{},log:[],rules:{dice:1,skipDone:true,mustFinish:true},showPath:false};
+const DEFAULT={orderV:ORDER_V,sinceExport:0,unexportedAt:0,dark:{},major:null,minor:null,pos:0,laps:0,awaiting:null,entries:{},log:[],rules:{dice:1,skipDone:true,mustFinish:true},showPath:false};
 let S=load();
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r){const o={...DEFAULT,...r,rules:{...DEFAULT.rules,...(r.rules||{})}};if(o.orderV!==ORDER_V){o.orderV=ORDER_V;o.pos=0;o.awaiting=null}return o}}catch(e){}return structuredClone(DEFAULT)}
 /* Clean untrusted data (imported files) so it can't break or abuse the page */
@@ -450,6 +452,7 @@ function sanitize(d){
   const o={...structuredClone(DEFAULT)};
   o.orderV=num(d.orderV,0,1e6,ORDER_V);
   o.sinceExport=num(d.sinceExport,0,1e6,0);
+  o.unexportedAt=num(d.unexportedAt,0,4e12,0);
   o.pos=Math.floor(num(d.pos,0,1e4,0));
   o.laps=Math.floor(num(d.laps,0,1e6,0));
   o.awaiting=d.awaiting==null?null:Math.floor(num(d.awaiting,0,1e4,0));
@@ -797,7 +800,7 @@ function setStatus(s){
   snap();
   e.status=s;
   if((s==='reading'||s==='complete')&&!e.start)e.start=today();
-  if(s==='complete'){S.sinceExport=(S.sinceExport||0)+1;if(S.sinceExport>=3)$('toast').classList.add('show');e.end=today();addLog(`Completed ${e.title?'“'+e.title+'”':'a book'} for ${b.name}${e.rating?' ★'+e.rating:''}`)}
+  if(s==='complete'){if(!S.sinceExport)S.unexportedAt=Date.now();S.sinceExport=(S.sinceExport||0)+1;checkBackup();e.end=today();addLog(`Completed ${e.title?'“'+e.title+'”':'a book'} for ${b.name}${e.rating?' ★'+e.rating:''}`)}
   else if(prev==='complete')e.end='';
   if(s==='reading')addLog(`Started ${e.title?'“'+e.title+'”':'reading'} for ${b.name}`);
   if(s==='dnf')addLog(`DNF at ${b.name}`);
@@ -888,8 +891,17 @@ addEventListener('resize',syncHead);syncHead();
 $('zoom').oninput=e=>{board.style.width=e.target.value+'%';$('scroller').classList.toggle('zoomed',+e.target.value>100)};
 $('showPath').onchange=e=>{S.showPath=e.target.checked;save();render()};
 $('toastX').onclick=()=>$('toast').classList.remove('show');
+/* Backup reminder: 3+ unexported books, OR at least 1 unexported book for 7+ days (slower readers). */
+const BACKUP_BOOKS=3,BACKUP_DAYS=7;
+function checkBackup(){
+  const n=S.sinceExport||0;
+  if(n>0&&!S.unexportedAt){S.unexportedAt=Date.now();save()}
+  const old=n>0&&Date.now()-S.unexportedAt>=BACKUP_DAYS*864e5;
+  if(n>=BACKUP_BOOKS||old)$('toast').classList.add('show');
+}
+checkBackup();setInterval(checkBackup,36e5);
 $('toastExport').onclick=()=>$('btnExport').click();
-$('btnExport').onclick=()=>{S.sinceExport=0;save();$('toast').classList.remove('show');
+$('btnExport').onclick=()=>{S.sinceExport=0;S.unexportedAt=0;save();$('toast').classList.remove('show');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
   a.download=`romanceopoly-2027-${today()}.json`;a.click()};
 $('btnImport').onclick=()=>$('importFile').click();

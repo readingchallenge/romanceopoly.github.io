@@ -2,7 +2,7 @@
 
 > Living document. Update it whenever requirements, rules, or decisions change, and add a line to the Changelog at the bottom.
 
-**Owner:** Jane · **Status:** Draft v0.33 · **Last updated:** 2026-11-24
+**Owner:** Jane · **Status:** Draft v0.34 · **Last updated:** 2026-12-05
 
 ---
 
@@ -168,10 +168,10 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 - **Progress:** header summary, Core progress bar, per-region bars with badges, journey log (last 12 shown, 60 kept).
 - **Persistence:** `localStorage` under key `romanceopoly-2027-v2`.
 - **Undo:** an "↶ Undo" button in the header reverses the last roll or status change (one step only, and it resets on page reload).
-- **Backup:** JSON export and import, plus full reset. After every 3 completed books since the last export, a reminder toast offers "Export now".
+- **Backup:** JSON export and import, plus full reset. A reminder toast offers "Export now" after 3 completed books since the last export, or after 7 days with at least 1 unexported book (for slower readers). The "How it works" box also tells players their data lives only in their browser.
 - **Rules modal** with the two rule toggles (text predates the degree rules).
 - **Department tooltips:** an ⓘ icon after the department name in the sidebar progress list and the location modal chip. The definition shows on hover over the icon only.
-- **Degree tracker:** "Elect my degree" modal with Major and Minor dropdowns (any time, changeable) and Night School checkboxes. Progress rows for General Studies, Major, Minor and Electives, and a 20-book total. Graduation and honors banners.
+- **Degree tracker:** "Elect my degree" modal with a card picker for Major and Minor (any time, changeable): one card per department with its description, progress and an expandable list of its 5 Core prompts, plus Major and Minor slots at the top and Night School checkboxes. Progress rows for General Studies, Major, Minor and Electives, and a 20-book total. Graduation and honors banners.
 - **No Start pin:** Start Here has no icon on the board. The token simply waits there at the start.
 - **Dice hard limit:** Core die lands on General Studies first, then major and minor, then electives. Honors die covers Honors locations in General Studies, the major and the minor.
 - **Dev server:** `npm run dev` serves the static files on port 8000.
@@ -235,6 +235,7 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 | 2026-11-24 | Night School is a prompt-swap mode; any number of departments, changeable any time | Jane's rule |
 | 2026-11-24 | App will be shared with friends (hosted online, each player's data in their own browser) | Jane's choice |
 | 2026-11-24 | Backups stay Export/Import, with a reminder every 3 completed books | Jane's choice; no accounts or backend |
+| 2026-12-05 | Backup reminder also fires 7 days after the first unexported book | Jane's choice; even one lost book is frustrating for slower readers |
 | 2026-11-24 | Undo covers the last action only | Jane's choice; simple and covers most mistakes |
 | 2026-11-24 | Project files live in the repo root (no `romanceopoly-2027/` subfolder) | Lets GitHub Pages serve the repo directly |
 | 2026-11-24 | Prompts, board art and the repo contents may be public | Jane approved |
@@ -282,3 +283,6 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 - **2026-12-03:** Reordered the stops within each area so linked stops are neighbors, then area to area (v0.31). Saved token positions reset once.
 - **2026-12-03:** Core stops are now linked before Honors stops within each area, the token glides past stops the die doesn't count, and the Start Here icon was removed (v0.32). Saved token positions reset once more.
 - **2026-12-05:** Moved project notes into a `memory/` folder (`PRD.md`, `audiobook-recommendations-plan.md`). The audiobook recommendations plan is saved for later (v0.33).
+- **2026-12-05:** Replaced the Major and Minor dropdowns with a department card picker so players can read about each option before choosing (v0.34).
+- **2026-12-05:** Added a "your progress lives in this browser only" disclaimer to the "How it works" box (v0.34).
+- **2026-12-05:** Added a time-based backup reminder: the Export toast now also appears 7 days after the first unexported book (v0.34).
