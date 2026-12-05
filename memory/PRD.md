@@ -2,7 +2,7 @@
 
 > Living document. Update it whenever requirements, rules, or decisions change, and add a line to the Changelog at the bottom.
 
-**Owner:** Jane · **Status:** Draft v0.32 · **Last updated:** 2026-11-24
+**Owner:** Jane · **Status:** Draft v0.33 · **Last updated:** 2026-11-24
 
 ---
 
@@ -281,3 +281,4 @@ Awards show as chips on the Progress card: gold when earned, grey when not. Hove
 - **2026-12-03:** The path overlay and token movement now follow the roads drawn in the board art, hand-traced (v0.30).
 - **2026-12-03:** Reordered the stops within each area so linked stops are neighbors, then area to area (v0.31). Saved token positions reset once.
 - **2026-12-03:** Core stops are now linked before Honors stops within each area, the token glides past stops the die doesn't count, and the Start Here icon was removed (v0.32). Saved token positions reset once more.
+- **2026-12-05:** Moved project notes into a `memory/` folder (`PRD.md`, `audiobook-recommendations-plan.md`). The audiobook recommendations plan is saved for later (v0.33).
