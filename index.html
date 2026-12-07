@@ -30,7 +30,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16p
 .boardtools{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .boardtools label{display:flex;gap:4px;align-items:center}
 .scroller{overflow-x:hidden;overflow-y:auto}
-.scroller.zoomed{overflow:auto;max-height:calc(100vh - 230px)}
+.scroller.zoomed{overflow:auto;max-height:calc(100vh - 230px);cursor:grab}
+.scroller.panning{cursor:grabbing;user-select:none}
+.scroller.panning .pin{pointer-events:none}
 .board{position:relative;width:100%;line-height:0}
 .board img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}
 .board svg.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -883,6 +885,15 @@ $('btnRules').onclick=()=>{
   $('rMust').onchange=e=>{S.rules.mustFinish=e.target.checked;save();render()};
 };
 
+/* Click and drag to pan the board when zoomed in. A short click still opens a pin. */
+(()=>{const sc=$('scroller');let d=null,moved=false;
+  sc.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||!sc.classList.contains('zoomed'))return;d={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};moved=false});
+  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;sc.classList.add('panning');sc.scrollLeft=d.l-dx;sc.scrollTop=d.t-dy});
+  addEventListener('pointerup',()=>{d=null;sc.classList.remove('panning')});
+  addEventListener('pointercancel',()=>{d=null;sc.classList.remove('panning')});
+  sc.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+})();
 /* Board tooltips flip below the pin when there isn't room above, and shift sideways at the edges (the scroller would clip them). */
 function placeTip(e){
   const p=e.target.closest&&e.target.closest('.pin');if(!p||!p.lastChild)return;
