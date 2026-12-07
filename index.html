@@ -29,8 +29,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16p
 .boardwrap{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
 .boardtools{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .boardtools label{display:flex;gap:4px;align-items:center}
-.scroller{overflow:auto}
-.scroller.zoomed{max-height:calc(100vh - 230px)}
+.scroller{overflow-x:hidden;overflow-y:auto}
+.scroller.zoomed{overflow:auto;max-height:calc(100vh - 230px)}
 .board{position:relative;width:100%;line-height:0}
 .board img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}
 .board svg.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -50,7 +50,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16p
 .pin.president .dot{border-color:var(--gold);box-shadow:0 0 0 2px rgba(224,165,40,.55),0 1px 4px rgba(0,0,0,.25)}
 .pin.dnf .dot{background:var(--gray);border-color:#fff;color:#fff}
 .pin.start .dot{width:70%;height:70%;background:var(--rose);border-color:#fff;color:#fff}
-.pin .tip{position:absolute;bottom:105%;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;line-height:1.3;padding:5px 9px;border-radius:8px;width:max-content;max-width:240px;text-align:left;opacity:0;pointer-events:none;transition:.12s;z-index:9}
+.pin .tip{position:absolute;bottom:105%;left:50%;transform:translateX(calc(-50% + var(--tx,0px)));background:var(--ink);color:#fff;font-size:12px;line-height:1.3;padding:5px 9px;border-radius:8px;width:max-content;max-width:240px;text-align:left;opacity:0;pointer-events:none;transition:.12s;z-index:9}
 .pin:hover .tip{opacity:1}
 .pin.tipbelow .tip{bottom:auto;top:105%}
 .pin:hover,.pin:focus-visible{z-index:10}
@@ -192,6 +192,10 @@ header{position:sticky;top:0;z-index:20}
 .award{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;border:1px dashed var(--line);color:var(--muted);background:#fff;cursor:help;filter:grayscale(1);opacity:.7}
 .award.on{border:1px solid var(--gold);color:#6b4a08;background:#fff3cf;filter:none;opacity:1}
 .award.na{opacity:.45}
+.award{position:relative}
+.award:focus{outline:0;box-shadow:0 0 0 2px var(--plum)}
+.award[data-tip]:hover::after,.award[data-tip]:focus::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:max-content;max-width:230px;white-space:normal;background:var(--ink);color:#fff;font:400 12px/1.4 Nunito,sans-serif;padding:8px 10px;border-radius:8px;box-shadow:var(--shadow);pointer-events:none;text-align:left}
+.award.tr[data-tip]:hover::after,.award.tr[data-tip]:focus::after{left:auto;right:0}
 .credit{text-align:center;padding:18px 20px 28px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:8px}
 .credit a{color:var(--plum);font-weight:700}
 </style>
@@ -616,7 +620,7 @@ function renderProgress(dg){
   $('headprog').textContent=`Degree ${dg.total}/${REQ*4}`;
   $('totbar').style.width=(dg.total/(REQ*4)*100)+'%';
   $('totlabel').innerHTML=`<b>Degree: ${dg.total}/${REQ*4} books</b>`+(dg.grad?' · 🎓 Graduated':'');
-  $('awards').innerHTML=awards(dg).map(a=>`<span class="award ${a.on?'on':''}${a.off?' na':''}" title="${esc(a.t)}">${a.i} ${esc(a.n)}</span>`).join('');
+  $('awards').innerHTML=awards(dg).map(a=>`<span class="award ${a.on?'on':''}${a.off?' na':''}" tabindex="0" data-tip="${esc((a.on?'✓ Earned. ':'')+a.t)}">${a.i} ${esc(a.n)}</span>`).join('');
   let h=psec('Degree')
     +prow('General Studies',dg.gs,REQ,REGIONS.general.color)
     +prow('Major',dg.mj,REQ,S.major?REGIONS[S.major].color:'#ccc',S.major?deptName(S.major)+(isDark(S.major)?' · team: '+REGIONS[S.major].label:''):'not declared')
@@ -879,14 +883,23 @@ $('btnRules').onclick=()=>{
   $('rMust').onchange=e=>{S.rules.mustFinish=e.target.checked;save();render()};
 };
 
-/* Board tooltips flip below the pin when there isn't room above (the scroller would clip them). */
+/* Board tooltips flip below the pin when there isn't room above, and shift sideways at the edges (the scroller would clip them). */
 function placeTip(e){
   const p=e.target.closest&&e.target.closest('.pin');if(!p||!p.lastChild)return;
   const sc=$('scroller').getBoundingClientRect(),pr=p.getBoundingClientRect();
-  p.classList.toggle('tipbelow',pr.top-p.lastChild.offsetHeight-8<sc.top);
+  const tip=p.lastChild;
+  p.classList.toggle('tipbelow',pr.top-tip.offsetHeight-8<sc.top);
+  // keep the tooltip inside the board horizontally (the board no longer scrolls sideways at 100%)
+  const half=tip.offsetWidth/2,mid=pr.left+pr.width/2;let dx=0;
+  if(mid+half>sc.right-4)dx=sc.right-4-(mid+half);
+  if(mid-half+dx<sc.left+4)dx=sc.left+4-(mid-half);
+  tip.style.setProperty('--tx',dx+'px');
 }
 $('scroller').addEventListener('mouseover',placeTip);
 $('scroller').addEventListener('focusin',placeTip);
+/* Award tooltips: right-align when the chip is too close to the right edge of the window. */
+const awTip=e=>{const c=e.target.closest&&e.target.closest('.award');if(c)c.classList.toggle('tr',c.getBoundingClientRect().left+240>innerWidth)};
+$('awards').addEventListener('mouseover',awTip);$('awards').addEventListener('focusin',awTip);
 /* ---------- intro (open on first visit, then remembers) ---------- */
 try{const k='romanceopoly-intro-open',v=localStorage.getItem(k);if(v==='0')$('introBox').open=false;$('introBox').addEventListener('toggle',()=>{try{localStorage.setItem(k,$('introBox').open?'1':'0')}catch(e){}})}catch(e){}
 /* ---------- journey log drawer ---------- */
