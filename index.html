@@ -24,6 +24,8 @@ header .sp{flex:1}
 .btn.primary{background:var(--plum);border-color:var(--plum);color:#fff}
 .btn.primary:hover{background:#563a72;color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.rwrap{position:relative;display:inline-block}
+.rwrap[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:0;z-index:60;width:max-content;max-width:280px;background:var(--ink);color:#fff;font:400 12px/1.45 Nunito,sans-serif;padding:8px 10px;border-radius:8px;box-shadow:var(--shadow);pointer-events:none;text-align:left}
 main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px 20px}
 @media(max-width:1000px){main{grid-template-columns:1fr;padding:12px 16px}}
 .boardwrap{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
@@ -218,8 +220,8 @@ header{position:sticky;top:0;z-index:20}
 <section class="rollbar" aria-label="Roll the dice">
   <div class="dicebox" id="dicebox"></div>
   <div class="rollbtns">
-    <button class="btn primary" id="btnRoll">🎲 Roll Core die</button>
-    <button class="btn gold" id="btnRollH">★ Roll Honors die</button>
+    <span class="rwrap"><button class="btn primary" id="btnRoll">🎲 Roll Core die</button></span>
+    <span class="rwrap"><button class="btn gold" id="btnRollH">★ Roll Honors die</button></span>
   </div>
   <div class="here" id="here"></div>
   <div class="rollx">
@@ -606,6 +608,7 @@ function render(){
   const blocked=moving||(S.rules.mustFinish&&S.awaiting!=null);
   $('btnRoll').disabled=blocked||!canRoll('Core');
   $('btnRollH').disabled=blocked||!canRoll('Honors');
+  updRollTips();
   $('btnPass').disabled=S.awaiting==null;
   const aw=awards(dg),summa=aw[5].on;
   $('banner').innerHTML=summa?'🎓💎 Summa Cum Laude! You earned Graduate, Honors Graduate, Club President and Varsity. 💎🎓':dg.honors?'🎓★ You graduated with HONORS from Romanceopoly 2027! ★🎓':'🎓 You\'ve finished your 20 prompts — you\'ve graduated Romanceopoly 2027! Finish all 3 Honors prompts in any department to also earn Honors Graduate. 🎓';
@@ -710,9 +713,20 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // A Core roll only counts Core buildings as it moves; an Honors roll only counts Honors buildings.
 const isKind=(L,k,reg)=>L.kind==='single'&&B[L.bids[0]].type===k&&reg.includes(L.region);
 const canRoll=k=>{const reg=activeRegions(k);return LOCS.some(l=>isKind(l,k,reg)&&locStatus(l)!=='complete')};
+// Why a roll button is off, and how to turn it back on (shown as a tooltip on hover).
+function rollReason(kind){
+  const btn=kind==='Core'?$('btnRoll'):$('btnRollH');if(!btn.disabled)return'';
+  if(moving)return'The token is still moving. You can roll again once it lands.';
+  if(S.rules.mustFinish&&S.awaiting!=null)return`You're on a location you haven't finished. Open it and mark it Complete or DNF, or click “Pass space”, then roll again.\n\nTo roll without finishing first: Rules ▸ Tweak the draft ▸ untick “Must finish/DNF/pass current space before rolling”.`;
+  const d=degree(),needDeg=!S.major||!S.minor;
+  if(kind==='Core'&&d.grad)return'You\'ve met every graduation requirement, so there are no Core prompts left to roll for.';
+  if(needDeg)return`The ${kind} die only lands on General Studies, your major and your minor, and there are none open right now. Declare your major and minor with “🎓 Elect my degree” to open more.`;
+  return`There are no open ${kind} locations left to roll for.`+(kind==='Core'?' Every Core prompt you can land on is already complete.':' Every Honors prompt in General Studies, your major and your minor is already complete.');
+}
+function updRollTips(){[['btnRoll','Core'],['btnRollH','Honors']].forEach(([id,k])=>{const w=$(id).parentElement,r=rollReason(k);if(r){w.dataset.tip=r;w.style.whiteSpace='pre-line'}else{delete w.dataset.tip}})}
 async function doRoll(kind){
   if(moving||!canRoll(kind))return;snap();moving=true;lastKind=kind;
-  $('btnRoll').disabled=$('btnRollH').disabled=true;
+  $('btnRoll').disabled=$('btnRollH').disabled=true;updRollTips();
   $('dicebox').innerHTML=`<div class="die rolling ${kind==='Honors'?'honors':''}">?</div>`;
   for(let k=0;k<7;k++){await sleep(90);document.querySelector('.die').textContent=1+Math.floor(Math.random()*6)}
   const total=1+Math.floor(Math.random()*6);lastRoll=[total];
